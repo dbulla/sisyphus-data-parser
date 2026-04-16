@@ -44,16 +44,16 @@ class Display : Application() {
         val playListObservable = FXCollections.observableArrayList(playLists.values.sortedBy { it.name })
         val comboBox = ComboBox(playListObservable)
 
-//        comboBox.focusedProperty().addListener(ChangeListener { o: ObservableValue<out Boolean>, oldValue: Boolean, newValue: Boolean ->
-//            if (newValue) comboBox.show() else comboBox.hide()
-//        })
+        //        comboBox.focusedProperty().addListener(ChangeListener { o: ObservableValue<out Boolean>, oldValue: Boolean, newValue: Boolean ->
+        //            if (newValue) comboBox.show() else comboBox.hide()
+        //        })
 
         comboBox.selectionModel.selectedItemProperty().addListener { _, _, newPlaylist ->
             if (newPlaylist != null) {
-                val filteredImages = allImages
-                        .filter { (trackId, _) -> newPlaylist.tracks.contains(trackId) }
-                        .map { it.second }
-                imageList.setAll(filteredImages)
+                val imagesInPlaylist = newPlaylist.tracks
+                        .mapNotNull { it -> tracks[it] }
+                        .map { "file:${it.fullImagePath}" }  // make the path match the URL in the image
+                filteredData.setPredicate { imagesInPlaylist.contains(it.url) }
             }
             else {
                 imageList.setAll(allImages.map { it.second })
