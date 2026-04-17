@@ -8,7 +8,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 
 class SisyphusParser {
-    val BASE_DIR_NAME = "/Users/douglasbullard/Documents/Sisyphus_Backups/2026-04-13"
     lateinit var playlists: Map<String, Playlist>
     lateinit var tracks: Map<String, Track>
 
@@ -80,6 +79,10 @@ class SisyphusParser {
         println("Found ${playlists.size} playlists")
         println("Found ${tracks.size} tracks")
 
+    }
+
+    companion object {
+          val BASE_DIR_NAME = "/Users/douglasbullard/Documents/Sisyphus_Backups/2026-04-13"
     }
 }
 
