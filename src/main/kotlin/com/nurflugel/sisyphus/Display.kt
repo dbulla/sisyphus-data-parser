@@ -23,6 +23,15 @@ import javafx.scene.control.CheckBox
 import javafx.scene.control.Label
 import javafx.scene.image.ImageView
 
+data class DialogSettings(
+    var tableDiameter: String = "500",
+    var reversed: Boolean = false,
+    var tantalusMode: Boolean = false,
+    var skipValue: String = "4",
+) {
+
+}
+
 class Display : Application() {
 
     override fun start(primaryStage: Stage) {
@@ -57,14 +66,15 @@ class Display : Application() {
                 filteredData.setPredicate { it ->
                     newPlaylist.tracks
                             .mapNotNull { tracks[it] }
-                            .map { "file:${it.fullImagePath}" }.contains(it.url) } //todo inelegant, figure out a way to use the track id
+                            .map { "file:${it.fullImagePath}" }.contains(it.url)
+                } //todo inelegant, figure out a way to use the track id
             }
             else {
                 imageList.setAll(allImages.map { it.second })
             }
         }
 
-        val gridPane= GridPane()
+        val gridPane = GridPane()
         gridPane.vgap = 10.0
         gridPane.hgap = 10.0
         gridPane.padding = Insets(30.0, 30.0, 0.0, 30.0)
@@ -157,25 +167,43 @@ class Display : Application() {
         optionsPane.vgap = 10.0
 
         val tableDiameterCombo = ComboBox(FXCollections.observableArrayList("100", "200", "300", "400", "500", "1000", "1500", "2000", "3000"))
-        tableDiameterCombo.selectionModel.select("500")
+        tableDiameterCombo.selectionModel.select(dialogSettings.tableDiameter)
+        tableDiameterCombo.selectionModel.selectedItemProperty().addListener { _, _, newValue ->
+            if (newValue != null) dialogSettings.tableDiameter = newValue
+        }
         optionsPane.add(Label("Table Diameter:"), 0, 0)
         optionsPane.add(tableDiameterCombo, 1, 0)
 
+        val skipCombo = ComboBox(FXCollections.observableArrayList("1", "2", "4", "10", "20", "40", "100", "200"))
+        skipCombo.selectionModel.select(dialogSettings.skipValue)
+        skipCombo.selectionModel.selectedItemProperty().addListener { _, _, newValue ->
+            if (newValue != null) dialogSettings.skipValue = newValue
+        }
+        optionsPane.add(Label("Skip:"), 2, 0)
+        optionsPane.add(skipCombo, 3, 0)
+
         val reversedCheckBox = CheckBox("Reversed")
-        reversedCheckBox.isDisable = !track.isReversable
+//        reversedCheckBox.isDisable = !track.isReversable
+        reversedCheckBox.isSelected = dialogSettings.reversed && track.isReversable
+        reversedCheckBox.selectedProperty().addListener { _, _, newValue ->
+            dialogSettings.reversed = newValue
+        }
         optionsPane.add(reversedCheckBox, 0, 1)
 
         val tantalusCheckBox = CheckBox("Tantalus Mode")
+        tantalusCheckBox.isSelected = dialogSettings.tantalusMode
+        tantalusCheckBox.selectedProperty().addListener { _, _, newValue ->
+            dialogSettings.tantalusMode = newValue
+        }
         optionsPane.add(tantalusCheckBox, 1, 1)
 
         val showButton = Button("Show Track")
         showButton.setOnAction {
-            val args = mutableListOf("-i", trackPath, "-quit", "-tableDiameter", tableDiameterCombo.value)
+            val args = mutableListOf("-i", trackPath, "-quit", "-tableDiameter", tableDiameterCombo.value, "-skip", skipCombo.value)
             if (reversedCheckBox.isSelected) args.add("-reversed")
             if (tantalusCheckBox.isSelected) args.add("-tantalus")
-            args.addAll(listOf("-skip", "20"))// todo add to dialog choices
             args.add("-dontQuitOnClose") // tell the ShowTHR UI to NOT quit when the window is closed, as this kills the JavaFX UI for THIS app!
-            args.add("-dontSaveImage")
+            args.add("-dontSaveImage") // just show the image, don't save it'
             Thread {
                 ShowTHR.main(args.toTypedArray())
             }.start()
@@ -196,6 +224,8 @@ class Display : Application() {
 
 
     companion object {
+        private val dialogSettings = DialogSettings("500", false, false, "1")
+
         @JvmStatic
         fun main(args: Array<String>) {
             launch(Display::class.java)
