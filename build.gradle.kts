@@ -23,12 +23,13 @@ repositories {
 
 dependencies {
     // This dependency is used by the application.
-    implementation(libs.guava)
+//    implementation(libs.guava)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     implementation("org.controlsfx:controlsfx:11.2.3")
-    implementation(files("/Users/douglasbullard/dev/github/douglasBullard/ShowTHR/build/libs/ShowTHR-1.1.1-SNAPSHOT-all.jar"))
-    implementation(files("/Users/douglasbullard/dev/github/douglasBullard/ShowTHR/build/libs/ShowTHR-1.1.1-SNAPSHOT-sources.jar"))
+//    implementation(files("/Users/douglasbullard/dev/github/douglasBullard/ShowTHR/build/libs/ShowTHR-1.1.1-SNAPSHOT-all.jar"))
+//    implementation(files("/Users/douglasbullard/dev/github/douglasBullard/ShowTHR/build/libs/ShowTHR-1.1.1-SNAPSHOT-sources.jar"))
+    implementation("com.nurflugel:ShowTHR:1.0.0")
 
 }
 
@@ -37,7 +38,7 @@ testing {
         // Configure the built-in test suite
         val test by getting(JvmTestSuite::class) {
             // Use JUnit Jupiter test framework
-            useJUnitJupiter("6.0.1")
+            useJUnitJupiter("6.0.3")
         }
     }
 }

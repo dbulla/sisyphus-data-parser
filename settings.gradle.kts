@@ -12,4 +12,4 @@ plugins {
 }
 
 rootProject.name = "sisyphus-data-parser"
-
+includeBuild("ShowTHR")

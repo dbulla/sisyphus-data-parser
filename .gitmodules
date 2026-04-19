@@ -1,0 +1,3 @@
+[submodule "ShowTHR"]
+	path = ShowTHR
+	url = https://github.com/dbulla/ShowTHR
