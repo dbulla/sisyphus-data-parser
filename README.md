@@ -1,6 +1,11 @@
 # sisyphus-data-parser
 UI to take a sisyphus table backup and parse out the track/image/thr/author data
 
+
+This repository has a Git submodule to the ShowTHR repository - this avoids having to publish ShowTHR to Maven or something.
+
+However, it does mean that you need to make sure all the submodules are cloned.
+
 Steps to do this:
 1.  Define the data structure in the settings.json file
    - Collection/Track/Author data
