@@ -23,6 +23,7 @@ import javafx.scene.control.CheckBox
 import javafx.scene.control.Label
 import javafx.scene.image.ImageView
 
+// todo make these persistent using Java Preferences
 data class DialogSettings(
     var tableDiameter: String = "500",
     var reversed: Boolean = false,
@@ -33,6 +34,7 @@ data class DialogSettings(
 }
 
 class Display : Application() {
+    var currentPlaylist: Playlist? = null
 
     override fun start(primaryStage: Stage) {
         val parser = SisyphusParser()
@@ -57,16 +59,19 @@ class Display : Application() {
         imageList.addAll(allImages.map { it.second })
         val filteredData = FilteredList(imageList, Predicate { p: Image -> true })
 
-        val imageGrid = getImageGrid(filteredData, imageTrackMap)
+        val imageGrid = createImageGrid(filteredData, imageTrackMap)
         borderPane.center = imageGrid
         val comboBox = ComboBox(FXCollections.observableArrayList(playLists.values.sortedBy { it.name }))
 
         comboBox.selectionModel.selectedItemProperty().addListener { _, _, newPlaylist ->
             if (newPlaylist != null) {
+                println(">>>>Selected playlist: ${newPlaylist.name}")
+                currentPlaylist = newPlaylist
                 filteredData.setPredicate { it ->
                     newPlaylist.tracks
                             .mapNotNull { tracks[it] }
-                            .map { "file:${it.fullImagePath}" }.contains(it.url)
+                            .map { "file:${it.fullImagePath}" }
+                            .contains(it.url)
                 } //todo inelegant, figure out a way to use the track id
             }
             else {
@@ -86,7 +91,7 @@ class Display : Application() {
         stage.show()
     }
 
-    private fun getImageGrid(imageList: ObservableList<Image>, imageTrackMap: MutableMap<String, Track>): GridView<*> {
+    private fun createImageGrid(imageList: ObservableList<Image>, imageTrackMap: MutableMap<String, Track>): GridView<*> {
         val colorGrid: GridView<Image> = GridView(imageList)
         val cellSize = 200.0
         colorGrid.cellWidth = cellSize
@@ -94,10 +99,9 @@ class Display : Application() {
         colorGrid.cellFactory = Callback {
             val cell = ImageGridCell(true)
             cell.setOnMouseClicked { event ->
-                // todo throw up a dialog that shows normal and reversed images, metadata - and options to call ShowTHR with image size - reversed - tantalus mode...
                 val clickedImage = cell.item
                 if (clickedImage != null) {
-                    showDetailsDialog(clickedImage, imageTrackMap)
+                    showDetailsDialog(clickedImage, imageTrackMap, currentPlaylist)
                 }
             }
             cell
@@ -105,13 +109,18 @@ class Display : Application() {
         return colorGrid
     }
 
-    private fun showDetailsDialog(clickedImage: Image, imageTrackMap: MutableMap<String, Track>) {
+    private fun showDetailsDialog(clickedImage: Image, imageTrackMap: MutableMap<String, Track>, currentPlaylist: Playlist?) {
         println("Cell clicked with image: ${clickedImage.url}")
         val track = imageTrackMap[clickedImage.url]!!
+        // todo make this configurable?
         val trackPath = File(BASE_DIR_NAME, "/sisbot-server/sisbot/content/tracks/${track.id}.thr").absolutePath
 
         val dialog = Stage()
         dialog.title = "Track Details - ${track.name}"
+        val showThrDialogTitle = when (currentPlaylist) {
+            null -> track.name
+            else -> "${currentPlaylist.name}/${track.name}"
+        }
 
         val dialogPane = BorderPane()
         dialogPane.padding = Insets(20.0)
@@ -183,7 +192,7 @@ class Display : Application() {
         optionsPane.add(skipCombo, 3, 0)
 
         val reversedCheckBox = CheckBox("Reversed")
-//        reversedCheckBox.isDisable = !track.isReversable
+        //        reversedCheckBox.isDisable = !track.isReversable
         reversedCheckBox.isSelected = dialogSettings.reversed && track.isReversable
         reversedCheckBox.selectedProperty().addListener { _, _, newValue ->
             dialogSettings.reversed = newValue
@@ -199,7 +208,7 @@ class Display : Application() {
 
         val showButton = Button("Show Track")
         showButton.setOnAction {
-            val args = mutableListOf("-i", trackPath, "-quit", "-tableDiameter", tableDiameterCombo.value, "-skip", skipCombo.value)
+            val args = mutableListOf("-i", trackPath, "-quit", "-tableDiameter", tableDiameterCombo.value, "-skip", skipCombo.value, "-dialogTitle", showThrDialogTitle)
             if (reversedCheckBox.isSelected) args.add("-reversed")
             if (tantalusCheckBox.isSelected) args.add("-tantalus")
             args.add("-dontQuitOnClose") // tell the ShowTHR UI to NOT quit when the window is closed, as this kills the JavaFX UI for THIS app!
