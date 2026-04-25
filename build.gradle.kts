@@ -11,7 +11,7 @@ plugins {
     id("com.github.ben-manes.versions") version "0.54.0"
     id("com.dorongold.task-tree") version "4.0.1"
     id("com.gradleup.shadow") version "9.4.1"
-    kotlin("jvm") version "2.3.20"
+    kotlin("jvm") version "2.3.21"
     id("org.openjfx.javafxplugin") version "0.1.0"
 }
 group = "com.nurflugel"
