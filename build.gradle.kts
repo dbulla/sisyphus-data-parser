@@ -8,7 +8,7 @@ plugins {
 
     // Apply the application plugin to add support for building a CLI application in Java.
     application
-    id("com.github.ben-manes.versions") version "0.53.0"
+    id("com.github.ben-manes.versions") version "0.54.0"
     id("com.dorongold.task-tree") version "4.0.1"
     id("com.gradleup.shadow") version "9.4.1"
     kotlin("jvm") version "2.3.20"
@@ -82,10 +82,10 @@ fun isNonStable(version: String): Boolean {
 
 println("""
              ========================================================================================================
-             Welcome to Gradle version:          ${project.gradle.gradleVersion}
+             Project:                            ${project.name}
+             Gradle version:                     ${project.gradle.gradleVersion}
              Java version:                       ${Jvm.current()}
              Java home:                          ${Jvm.current().javaHome}
-             Gradle user directory is set to:    ${project.gradle.gradleUserHomeDir}
              Project directory:                  ${project.projectDir}
              Running build script:               ${project.buildFile}
              Subprojects:                        ${project.subprojects.map { it.name }}
